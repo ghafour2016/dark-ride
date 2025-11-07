@@ -110,7 +110,7 @@ def compute_metrics(p: RideParams) -> RideMetrics:
 TEXTS = {
     "EN": {
         "page_title": "Dark Ride Cycle & Capacity Calculator",
-        "title": "🎢 Dark Ride Cycle & Capacity Calculator",
+        "title": "Dark Ride Cycle & Capacity Calculator",
         "language": "Language",
         "vehicle_type": "Vehicle Type",
         "v1": "V1 (1.8 m/s, 1.8 m/s²)",
@@ -141,7 +141,7 @@ TEXTS = {
     },
     "TR": {
         "page_title": "Dark Ride Döngü & Kapasite Hesaplayıcı",
-        "title": "🎢 Dark Ride Saatlik Döngü (Cycle) & Kapasite Hesaplayıcı",
+        "title": "Dark Ride Saatlik Döngü (Cycle) & Kapasite Hesaplayıcı",
         "language": "Dil",
         "vehicle_type": "Araç Tipi",
         "v1": "V1 (1.8 m/s, 1.8 m/s²)",
@@ -180,20 +180,56 @@ def t(lang: str, key: str) -> str:
 # -------------------------
 st.set_page_config(page_title=TEXTS["EN"]["page_title"], layout="wide")
 
-# Language toggle (default English)
-lang = st.sidebar.selectbox(t("EN", "language"), ["EN", "TR"], index=0)
+# Header row: Language selector (left) | Title (center) | Logo (right)
+col_lang, col_title, col_logo = st.columns([1.5, 3, 1.5])
 
-st.title(t(lang, "title"))
+with col_lang:
+    st.markdown("<div style='padding-top: 15px;'></div>", unsafe_allow_html=True)
+    # Language selection with horizontal radio buttons
+    lang_selection = st.radio(
+        "Language Selection",
+        options=["🇺🇸 English", "🇹🇷 Türkçe"],
+        index=0,
+        horizontal=True,
+        label_visibility="collapsed"
+    )
+
+with col_title:
+    # Extract language code
+    lang = "EN" if "English" in lang_selection else "TR"
+    st.markdown(f"""
+    <div style="text-align: center; padding: 0px 0; margin-top: -10px;">
+        <h1 style="margin: 0; color: #1f77b4; font-size: 1.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"> {t(lang, "title")}</h1>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col_logo:
+    st.markdown("<div style='padding-top: 5px;'></div>", unsafe_allow_html=True)
+    try:
+        # Display logo with explicit styling to prevent rounded corners
+        st.markdown(f"""
+        <div style="text-align: center; padding: 10px;">
+            <img src="data:image/png;base64,{__import__('base64').b64encode(open('logo.png', 'rb').read()).decode()}" 
+                 width="140" 
+                 style="border-radius: 0 !important; border: none; max-width: 100%;">
+        </div>
+        """, unsafe_allow_html=True)
+    except:
+        st.markdown("🏢")
+
+# Add some spacing
+st.markdown("---")
 
 # Vehicle type selection
-vehicle_type_label = t(lang, "vehicle_type")
+st.subheader(t(lang, "vehicle_type"))
 vehicle_opt_v1 = t(lang, "v1")
 vehicle_opt_v2 = t(lang, "v2")
 
 vehicle_type = st.selectbox(
-    vehicle_type_label,
+    "",
     options=[vehicle_opt_v1, vehicle_opt_v2],
-    index=0
+    index=0,
+    label_visibility="collapsed"
 )
 
 if vehicle_type.startswith("V1"):
